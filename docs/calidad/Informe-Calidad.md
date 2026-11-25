@@ -118,6 +118,9 @@ Indicadores manuales repetibles, sin PHPStan ni PHPMD, por indicación del docen
 | `af4eb21` | Persona 5 (Renato Aldair Mamani Apaza) | `app/Controllers/CarritoController.php` | Paso 3 de R2: constantes `ROL_ADMINISTRADOR` y `ACCION_*` en `checkAuth()` y `actualizar()`; suite en verde. |
 | `f319f92` | Persona 5 (Renato Aldair Mamani Apaza) | `app/Controllers/CarritoController.php` | Paso 4 de R2: constantes `ESTADO_*` en `checkout()`, `procesar_pago()` y `cancelar_pago()`; suite final 22 pruebas / 45 aserciones / 0 fallos. |
 | `ebcdfa2` | Persona 5 (Renato Aldair Mamani Apaza) | `docs/calidad/Informe-Calidad.md`, `F24-refactorizacion.md`, `F25-matriz.md`, `F26-medicion.md`, `evidencias/phpunit-despues.txt`, `evidencias/metricas-final.txt`, `evidencias/diff-final.patch`, `evidencias/git-log-final.txt` | Cerrar F24 columna R2, F25 "Después", F26 "Final", F28 y F27; guardar la salida final de PHPUnit, la medición, el log hasta `f319f92` y el diff real `ac64f7d..f319f92 -- app tests`. |
+| `e03d96a` | Persona 1 (Jean Pol Sullca Caballero), semana 2 | `composer.json`, `composer.lock` | Agregar `phpstan/phpstan: ^2.3` y `phpmd/phpmd: ^3.0` como dependencias de desarrollo. No se rehízo este paso; solo se materializó `vendor/` en el clon local para ejecutar los binarios. |
+| `7f35390` | Persona 1 (Jean Pol Sullca Caballero), semana 2 | `docs/calidad/F26-estatico.md`, `docs/calidad/Informe-Calidad.md`, `phpstan.neon` | Fijar protocolo de análisis estático: herramientas, nivel 1 de PHPStan, reglas de PHPMD, comandos canónicos y tabla comparativa A/B. |
+| `(registrar con git log -1 --format=%h)` | Persona 2 (Jhon Richard Daniel Guillen Hurtado), semana 2 | `docs/calidad/F26-estatico.md`, `docs/calidad/Informe-Calidad.md`, `evidencias/phpstan-antes.txt`, `evidencias/phpmd-antes.txt`, `evidencias/analisis-estatico-antes.md` | Ejecutar la medición "Antes" sobre `ac64f7d`: PHPStan 0 alertas (salida 0) y PHPMD 6 hallazgos (salida 2). Completar la columna Inicial de F26 sin cambiar código de producción. |
 
 ---
 
@@ -156,7 +159,7 @@ El formato de F28 no aparece en las páginas revisadas de la guía de trabajo, a
 **Verificación final:**
 
 - `php -l` sin errores en controlador, servicio y pruebas; `git diff --check` sin avisos de whitespace.
-- No se instalaron PHPStan ni PHPMD, no se cambiaron dependencias, versión de PHP ni esquema de base de datos.
+- En la semana 1 no se usaron PHPStan ni PHPMD. En la semana 2, la Persona 1 agregó sus dependencias de desarrollo y la Persona 2 ejecutó la medición inicial con esas herramientas; no se cambiaron dependencias adicionales, versión de PHP ni esquema de base de datos.
 - No se modificó el comportamiento observable: mismos mensajes, redirecciones, estados de pedido, stock descontado y diferencia entre `sumar` y `fijar`.
 - Las dos deprecaciones de PHPUnit provienen de `DatabaseTestTrait`, no del código agregado por el equipo.
 - Quedan fuera de alcance, con recomendación propia en incidencias: transacción y stock concurrente (INC-01 a INC-03), ruta temporal `carrito/test` (INC-04) y producto inexistente en `actualizar()` (INC-05).
@@ -209,7 +212,18 @@ Definición fija de herramientas, alcance, reglas y comandos canónicos para gar
 
 | Indicador (mismo alcance) | Inicial (`ac64f7d`) | Final (tras correcciones P4) | Interpretación |
 | :--- | :--- | :--- | :--- |
-| Alertas PHPStan (`--level=1`) | *(lo mide Persona 2)* | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
-| Hallazgos PHPMD (`codesize,design,unusedcode`) | *(lo mide Persona 2)* | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
+| Alertas PHPStan (`--level=1`) | **0** (`[OK] No errors`, salida `0`) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
+| Hallazgos PHPMD (`codesize,design,unusedcode`) | **6** (1 `ExcessiveClassComplexity`, 1 `CyclomaticComplexity`, 4 `UnusedLocalVariable`; salida `2`) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
 | Complejidad del método seleccionado (`procesar_pago` / `actualizar`) | `procesar_pago`: 73 líneas, compl. 8 / `actualizar`: 44 líneas, compl. 11 (conteo manual base) | *(lo verifica Persona 5)* | *(lo interpreta Persona 5)* |
 | Pruebas aprobadas y fallidas | OK: 12 pruebas, 26 aserciones, 0 fallos (línea base) / 22 pruebas, 45 aserciones, 0 fallos (entrada Semana 2) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
+
+## 5. Ejecución inicial de la Persona 2
+
+La medición "Antes" se ejecutó el 2026-11-25 sobre un worktree aislado de `ac64f7d`, sin tocar el código refactorizado de la rama. El controlador medido conserva las 375 líneas y el SHA-256 `1733064a99d1a416bc1f7ac6f91a7e25758b7050a013acaf2b3a242b812bfbb6` de la línea base manual.
+
+- PHPStan 2.3.7 con `--level=1`: `[OK] No errors`, código de salida `0`.
+- PHPMD 3.0.0 con `codesize,design,unusedcode`: 6 hallazgos, código de salida `2`.
+- Los 6 hallazgos son: complejidad global de la clase 53 (umbral 50) en la línea 11, complejidad ciclomática 11 de `actualizar()` en la línea 98, y `$error` sin usar en `checkout()` (171), `procesar_pago()` (235), `cancelar_pago()` (309) y `exito()` (372).
+- PHPMD confirma de forma automática el indicador manual que originó R2 (`actualizar` con complejidad 11). Los cuatro `$error` sin uso no se corrigen en este turno: la Persona 2 solo fija la línea base; cualquier corrección debe ir en su propio commit con su prueba.
+- Entorno real: PHP 8.2.12 y Composer 2.9.8, no los valores fijados de 8.3.33 y 2.10.3. Las versiones de PHPStan y PHPMD sí coinciden con el protocolo. Si la Persona 5 usa otro PHP/Composer para el "Después", debe repetir el "Antes" en ese entorno antes de comparar.
+- Evidencias: `docs/calidad/evidencias/phpstan-antes.txt`, `docs/calidad/evidencias/phpmd-antes.txt` y `docs/calidad/evidencias/analisis-estatico-antes.md`. Detalle completo también en `docs/calidad/F26-estatico.md`.

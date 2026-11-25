@@ -1,0 +1,8 @@
+ 0/1 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%
+ 1/1 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%
+C:\Users\vago\AppData\Local\Temp\opencode\intrasev-motors-antes\app\Controllers\CarritoController.php:11   ExcessiveClassComplexity  The class CarritoController has an overall complexity of 53 which is very high. The configured complexity threshold is 50.
+C:\Users\vago\AppData\Local\Temp\opencode\intrasev-motors-antes\app\Controllers\CarritoController.php:98   CyclomaticComplexity      The method actualizar() has a Cyclomatic Complexity of 11. The configured cyclomatic complexity threshold is 10.
+C:\Users\vago\AppData\Local\Temp\opencode\intrasev-motors-antes\app\Controllers\CarritoController.php:171  UnusedLocalVariable       Avoid unused local variables such as '$error'.
+C:\Users\vago\AppData\Local\Temp\opencode\intrasev-motors-antes\app\Controllers\CarritoController.php:235  UnusedLocalVariable       Avoid unused local variables such as '$error'.
+C:\Users\vago\AppData\Local\Temp\opencode\intrasev-motors-antes\app\Controllers\CarritoController.php:309  UnusedLocalVariable       Avoid unused local variables such as '$error'.
+C:\Users\vago\AppData\Local\Temp\opencode\intrasev-motors-antes\app\Controllers\CarritoController.php:372  UnusedLocalVariable       Avoid unused local variables such as '$error'.
