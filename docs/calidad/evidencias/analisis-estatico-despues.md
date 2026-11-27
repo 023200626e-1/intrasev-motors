@@ -49,9 +49,9 @@ php vendor/bin/phpmd analyze app/Controllers/CarritoController.php app/Services/
 | Herramienta | Antes (`ac64f7d`) | Después (`3e9c610`) | Código de salida final |
 | :--- | :--- | :--- | :--- |
 | PHPStan `--level=1` | 0 | **0** (`[OK] No errors`) | `0` |
-| PHPMD `codesize,design,unusedcode` | 6 | **3** (`UnusedLocalVariable` en `exito()`, línea 363) | `2` |
+| PHPMD `codesize,design,unusedcode` | 6 | **1** (`UnusedLocalVariable` en `exito()`, línea 363) | `2` |
 
-Los tres hallazgos desaparecidos son:
+Los cinco hallazgos desaparecidos son:
 
 - `ExcessiveClassComplexity` (complejidad global 53): ya mitigado por R1 y R2 de la Semana 1; el controlador final tiene 366 líneas y las reglas de consulta, total y stock viven en `CarritoService`.
 - `CyclomaticComplexity` de `actualizar()` (11): R2 la dejó en 8, por debajo del umbral 10.
@@ -64,7 +64,7 @@ Queda uno, el de `exito()`, deliberadamente fuera de las tres correcciones elegi
 | Herramienta | Final (`3e9c610`) | Código de salida |
 | :--- | :--- | :--- |
 | PHPStan `--level=1` sobre controlador + servicio | **0** (`[OK] No errors`) | `0` |
-| PHPMD sobre controlador + servicio | **3**, todos en `CarritoController.php:363`; `CarritoService.php` aporta 0 | `2` |
+| PHPMD sobre controlador + servicio | **1**, en `CarritoController.php:363`; `CarritoService.php` aporta 0 | `2` |
 
 ### Pruebas
 
@@ -76,7 +76,7 @@ Queda uno, el de `exito()`, deliberadamente fuera de las tres correcciones elegi
 ## 5. Interpretación
 
 - PHPStan nivel 1 no reporta errores en ningún extremo; no sirve para distinguir estados, pero confirma que no se introdujeron símbolos o variables indefinidas.
-- PHPMD baja de 6 a 3 hallazgos en la comparación A. La reducción se explica por la refactorización de Semana 1 más las tres correcciones de Semana 2, sin cambios de comportamiento.
+- PHPMD baja de 6 a 1 hallazgo en la comparación A. La reducción se explica por la refactorización de Semana 1 más las tres correcciones de Semana 2, sin cambios de comportamiento.
 - Al incluir `CarritoService` en la comparación B no aparecen hallazgos nuevos: el servicio no agrega deuda estática bajo las reglas fijadas.
 - El único hallazgo restante está documentado y se recomienda para un commit separado; no se corrige aquí para respetar el límite de tres alertas elegidas y no mezclarlo con el cierre de la medición.
 - Evidencias: `phpstan-despues.txt`, `phpmd-despues.txt`, `phpstan-modulo-despues.txt`, `phpmd-modulo-despues.txt` y `phpunit-semana2-despues.txt` en esta carpeta.

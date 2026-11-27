@@ -45,7 +45,7 @@ Definición fija de herramientas, alcance, reglas y comandos canónicos para gar
 | Indicador (mismo alcance) | Inicial (`ac64f7d`) | Final (`3e9c610`, tras correcciones P4) | Interpretación |
 | :--- | :--- | :--- | :--- |
 | Alertas PHPStan (`--level=1`) | **0** (`[OK] No errors`, código de salida `0`) | **0** (`[OK] No errors`, código de salida `0`) | Sin cambios en nivel 1. No se introdujeron variables o símbolos indefinidos. |
-| Hallazgos PHPMD (`codesize,design,unusedcode`) | **6** (1 `ExcessiveClassComplexity`, 1 `CyclomaticComplexity`, 4 `UnusedLocalVariable`; código de salida `2`) | **3** (1 `UnusedLocalVariable` en `exito():363`; código de salida `2`) | Bajó 3. Desaparecieron las dos alertas de complejidad por R1/R2 y tres `$error` sin uso por las correcciones `adc4d3a`, `25ca8be` y `3e9c610`. Queda `exito()`, fuera de las tres elegidas por prioridad baja. |
+| Hallazgos PHPMD (`codesize,design,unusedcode`) | **6** (1 `ExcessiveClassComplexity`, 1 `CyclomaticComplexity`, 4 `UnusedLocalVariable`; código de salida `2`) | **1** (`UnusedLocalVariable` en `exito():363`; código de salida `2`) | Bajó 5. Desaparecieron las dos alertas de complejidad por R1/R2 y tres `$error` sin uso por las correcciones `adc4d3a`, `25ca8be` y `3e9c610`. Queda `exito()`, fuera de las tres elegidas por prioridad baja. |
 | Complejidad del método seleccionado (`procesar_pago` / `actualizar`) | `procesar_pago`: 73 líneas, compl. 8 / `actualizar`: 44 líneas, compl. 11 (conteo manual base) | `procesar_pago`: 67 líneas, compl. 7 / `actualizar`: 36 líneas, compl. 8 (conteo manual final) | PHPMD ya no reporta `actualizar()` sobre el umbral 10. Las correcciones de semana 2 no alteraron la complejidad; solo quitaron asignaciones muertas. |
 | Pruebas aprobadas y fallidas | OK: 12 pruebas, 26 aserciones, 0 fallos (línea base) / 25 pruebas, 51 aserciones, 0 fallos (entrada Semana 2) | **OK: 25 pruebas, 51 aserciones, 0 fallos** | Las 3 pruebas de sesión expirada pasaron antes y después; ninguna expectativa cambió. 2 deprecaciones de `DatabaseTestTrait`, no del código nuevo. |
 
@@ -62,8 +62,8 @@ Definición fija de herramientas, alcance, reglas y comandos canónicos para gar
 ## 6. Medición final ejecutada (Persona 5)
 
 - Fecha: 2026-11-27. Commit: `3e9c610`. Controlador: 366 líneas, SHA-256 `b728437a3e251e0787d9f158c3ef6e49d8dadfeb9dfb6d141e65b2a48062ed62`. Servicio: 64 líneas, SHA-256 `0d4dc6f0946e1d5742ff1aab50873f20b5cf50ad21867f0adaa7902bc9a08624`.
-- Comparación A: PHPStan **0** (salida `0`) y PHPMD **3** (salida `2`). Los 3 hallazgos restantes son el `$error` sin uso de `exito():363`; las dos alertas de complejidad ya estaban resueltas por R1/R2 y tres `$error` se eliminaron en `adc4d3a`, `25ca8be` y `3e9c610`.
-- Comparación B: PHPStan **0** y PHPMD **3**, todos en el controlador; `CarritoService` no agrega hallazgos.
+- Comparación A: PHPStan **0** (salida `0`) y PHPMD **1** (salida `2`). El único hallazgo restante es el `$error` sin uso de `exito():363`; las dos alertas de complejidad ya estaban resueltas por R1/R2 y tres `$error` se eliminaron en `adc4d3a`, `25ca8be` y `3e9c610`.
+- Comparación B: PHPStan **0** y PHPMD **1**, en el controlador; `CarritoService` no agrega hallazgos.
 - El comando canónico B de PHPMD con rutas separadas por coma no funciona en PHPMD 3.0.0: interpreta la lista como un único archivo. Se ejecutó con las dos rutas como argumentos separados, cubriendo exactamente el mismo alcance. Queda documentado en `analisis-estatico-despues.md`.
 - Pruebas: 25 pruebas / 51 aserciones / 0 fallos antes y después de las correcciones; ninguna expectativa cambió.
 - Evidencias: `docs/calidad/evidencias/analisis-estatico-despues.md`, `phpstan-despues.txt`, `phpmd-despues.txt`, `phpstan-modulo-despues.txt`, `phpmd-modulo-despues.txt`, `phpunit-semana2-antes.txt` y `phpunit-semana2-despues.txt`.

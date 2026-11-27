@@ -127,7 +127,7 @@ Indicadores manuales repetibles, sin PHPStan ni PHPMD, por indicación del docen
 | `adc4d3a` | Persona 4 (Richard Triveños Llacta), semana 2 | `app/Controllers/CarritoController.php` | Corrección 1: quitar `$error` sin uso en `checkout()` y usar `checkAuth() !== null`. Prueba de redirección en verde. |
 | `25ca8be` | Persona 4 (Richard Triveños Llacta), semana 2 | `app/Controllers/CarritoController.php` | Corrección 2: quitar `$error` sin uso en `procesar_pago()`; JSON y mensaje `Sesión expirada.` sin cambios. |
 | `3e9c610` | Persona 4 (Richard Triveños Llacta), semana 2 | `app/Controllers/CarritoController.php` | Corrección 3: quitar `$error` sin uso en `cancelar_pago()`; código final medido por la Persona 5. |
-| `cc4decb` | Persona 5 (Renato Aldair Mamani Apaza), semana 2 | `docs/calidad/F26-estatico.md`, `docs/calidad/Informe-Calidad.md`, `evidencias/analisis-estatico-despues.md`, `evidencias/phpstan-despues.txt`, `evidencias/phpmd-despues.txt`, `evidencias/phpstan-modulo-despues.txt`, `evidencias/phpmd-modulo-despues.txt`, `evidencias/phpunit-semana2-despues.txt` | Cerrar F26 estático: comparación A 6 → 3 hallazgos PHPMD y PHPStan 0, comparación B sin hallazgos nuevos en el servicio, suite 25 / 51 / 0 fallos. |
+| `cc4decb` | Persona 5 (Renato Aldair Mamani Apaza), semana 2 | `docs/calidad/F26-estatico.md`, `docs/calidad/Informe-Calidad.md`, `evidencias/analisis-estatico-despues.md`, `evidencias/phpstan-despues.txt`, `evidencias/phpmd-despues.txt`, `evidencias/phpstan-modulo-despues.txt`, `evidencias/phpmd-modulo-despues.txt`, `evidencias/phpunit-semana2-despues.txt` | Cerrar F26 estático: comparación A 6 → 1 hallazgo PHPMD y PHPStan 0, comparación B sin hallazgos nuevos en el servicio, suite 25 / 51 / 0 fallos. |
 
 ---
 
@@ -147,7 +147,7 @@ Defectos verificados al leer el código; no se corrigen dentro de R1 ni R2 porqu
 
 ## F28. Cierre y revisión docente
 
-**Estado:** informe cerrado para revisión docente. Rama `refactor/carrito` sobre `https://github.com/023200626e-1/intrasev-motors`. Último commit de código: `f319f92`; los commits posteriores son documentación y están en F27.
+**Estado:** informe cerrado para revisión docente. Rama `refactor/carrito` sobre `https://github.com/023200626e-1/intrasev-motors`. Último commit de código: `3e9c610` (Semana 1 cerró con `f319f92`); los commits posteriores son documentación y están en F27.
 
 El formato de F28 no aparece en las páginas revisadas de la guía de trabajo, así que se entrega como checklist de cierre; se puede ajustar si el docente proporciona una plantilla distinta.
 
@@ -158,7 +158,7 @@ El formato de F28 no aparece en las páginas revisadas de la guía de trabajo, a
 | F24, plan de refactorización | Apartado F24, `F24-refactorizacion.md` | Completo: columna R1 y columna R2 |
 | F25, matriz de regresión | Apartado F25, `F25-matriz.md`, `phpunit-despues.txt` | Completo: columnas "Antes" y "Después" |
 | F26, medición manual | Apartado F26, `F26-medicion.md`, `medicion-manual.md`, `metricas-final.txt` | Completo: columnas "Inicial" y "Final" con interpretación |
-| F26, análisis estático (semana 2) | `F26-estatico.md`, `analisis-estatico-antes.md`, `analisis-estatico-despues.md` | Completo: PHPStan 0/0 y PHPMD 6 → 3 en comparación A; comparación B sin hallazgos nuevos en el servicio |
+| F26, análisis estático (semana 2) | `F26-estatico.md`, `analisis-estatico-antes.md`, `analisis-estatico-despues.md` | Completo: PHPStan 0/0 y PHPMD 6 → 1 en comparación A; comparación B sin hallazgos nuevos en el servicio |
 | Análisis y priorización de alertas | `analisis-alertas.md` | Completo: 7 alertas clasificadas, 3 elegidas con justificación y 3 pruebas de protección |
 | Correcciones de alertas | `CarritoController.php` | Completas: `adc4d3a`, `25ca8be` y `3e9c610`; queda `exito()` documentado como baja prioridad |
 | F27, bitácora Git | Apartado F27, `git-log-final.txt`, `diff-final.patch` | Completo: hashes de las cinco personas en ambas semanas y diff real `ac64f7d..f319f92 -- app tests` |
@@ -223,7 +223,7 @@ Definición fija de herramientas, alcance, reglas y comandos canónicos para gar
 | Indicador (mismo alcance) | Inicial (`ac64f7d`) | Final (`3e9c610`, tras correcciones P4) | Interpretación |
 | :--- | :--- | :--- | :--- |
 | Alertas PHPStan (`--level=1`) | **0** (`[OK] No errors`, salida `0`) | **0** (`[OK] No errors`, salida `0`) | Sin cambio. No se introdujeron variables o símbolos indefinidos. |
-| Hallazgos PHPMD (`codesize,design,unusedcode`) | **6** (1 `ExcessiveClassComplexity`, 1 `CyclomaticComplexity`, 4 `UnusedLocalVariable`; salida `2`) | **3** (1 `UnusedLocalVariable` en `exito():363`; salida `2`) | Bajó 3. Las dos alertas de complejidad las resolvieron R1/R2; tres `$error` se eliminaron en `adc4d3a`, `25ca8be` y `3e9c610`. |
+| Hallazgos PHPMD (`codesize,design,unusedcode`) | **6** (1 `ExcessiveClassComplexity`, 1 `CyclomaticComplexity`, 4 `UnusedLocalVariable`; salida `2`) | **1** (`UnusedLocalVariable` en `exito():363`; salida `2`) | Bajó 5. Las dos alertas de complejidad las resolvieron R1/R2; tres `$error` se eliminaron en `adc4d3a`, `25ca8be` y `3e9c610`. |
 | Complejidad del método seleccionado (`procesar_pago` / `actualizar`) | `procesar_pago`: 73 líneas, compl. 8 / `actualizar`: 44 líneas, compl. 11 | `procesar_pago`: 67 líneas, compl. 7 / `actualizar`: 36 líneas, compl. 8 | PHPMD ya no reporta `actualizar()` sobre el umbral. Las correcciones de semana 2 no cambiaron la complejidad, solo quitaron asignaciones muertas. |
 | Pruebas aprobadas y fallidas | OK: 12 pruebas, 26 aserciones (línea base) / 25 pruebas, 51 aserciones (entrada Semana 2) | **OK: 25 pruebas, 51 aserciones, 0 fallos** | Las 3 pruebas de sesión expirada pasaron antes y después; ninguna expectativa cambió. |
 
@@ -242,9 +242,9 @@ La medición "Antes" se ejecutó el 2026-11-25 sobre un worktree aislado de `ac6
 
 La medición "Después" se ejecutó el 2026-11-27 sobre el commit `3e9c610`, después de las tres correcciones de la Persona 4 (`adc4d3a`, `25ca8be` y `3e9c610`). El controlador quedó en 366 líneas (SHA-256 `b728437a3e251e0787d9f158c3ef6e49d8dadfeb9dfb6d141e65b2a48062ed62`) y el servicio en 64 líneas (SHA-256 `0d4dc6f0946e1d5742ff1aab50873f20b5cf50ad21867f0adaa7902bc9a08624`).
 
-- Comparación A: PHPStan **0** (salida `0`) y PHPMD **3** (salida `2`). Queda solo `$error` sin usar en `exito():363`, dejado fuera de las tres correcciones elegidas por ser una vista informativa de baja prioridad.
-- Comparación B: PHPStan **0** y PHPMD **3**, todos en el controlador. `CarritoService` no agrega hallazgos.
+- Comparación A: PHPStan **0** (salida `0`) y PHPMD **1** (salida `2`). Queda solo `$error` sin usar en `exito():363`, dejado fuera de las tres correcciones elegidas por ser una vista informativa de baja prioridad.
+- Comparación B: PHPStan **0** y PHPMD **1**, en el controlador. `CarritoService` no agrega hallazgos.
 - El comando canónico B de PHPMD con rutas separadas por coma no funciona en PHPMD 3.0.0; se ejecutó con rutas separadas como argumentos, con el mismo alcance. Está documentado en `analisis-estatico-despues.md`.
 - Pruebas: 25 / 51 / 0 fallos antes y después de las correcciones. Las 2 deprecaciones provienen de `DatabaseTestTrait`.
 - Evidencias: `docs/calidad/evidencias/analisis-estatico-despues.md`, `phpstan-despues.txt`, `phpmd-despues.txt`, `phpstan-modulo-despues.txt`, `phpmd-modulo-despues.txt`, `phpunit-semana2-antes.txt` y `phpunit-semana2-despues.txt`.
-- Conclusión: la deuda estática medible bajó de 6 a 3 hallazgos en la comparación A, sin cambios de comportamiento. El hallazgo restante se recomienda para un commit separado.
+- Conclusión: la deuda estática medible bajó de 6 a 1 hallazgo en la comparación A, sin cambios de comportamiento. El hallazgo restante se recomienda para un commit separado.
