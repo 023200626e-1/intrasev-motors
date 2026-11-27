@@ -121,6 +121,9 @@ Indicadores manuales repetibles, sin PHPStan ni PHPMD, por indicación del docen
 | `e03d96a` | Persona 1 (Jean Pol Sullca Caballero), semana 2 | `composer.json`, `composer.lock` | Agregar `phpstan/phpstan: ^2.3` y `phpmd/phpmd: ^3.0` como dependencias de desarrollo. No se rehízo este paso; solo se materializó `vendor/` en el clon local para ejecutar los binarios. |
 | `7f35390` | Persona 1 (Jean Pol Sullca Caballero), semana 2 | `docs/calidad/F26-estatico.md`, `docs/calidad/Informe-Calidad.md`, `phpstan.neon` | Fijar protocolo de análisis estático: herramientas, nivel 1 de PHPStan, reglas de PHPMD, comandos canónicos y tabla comparativa A/B. |
 | `3a97f2f` | Persona 2 (Jhon Richard Daniel Guillen Hurtado), semana 2 | `docs/calidad/F26-estatico.md`, `docs/calidad/Informe-Calidad.md`, `evidencias/phpstan-antes.txt`, `evidencias/phpmd-antes.txt`, `evidencias/analisis-estatico-antes.md` | Ejecutar la medición "Antes" sobre `ac64f7d`: PHPStan 0 alertas (salida 0) y PHPMD 6 hallazgos (salida 2). Completar la columna Inicial de F26 sin cambiar código de producción. |
+| `25b8b69` | Persona 5 (Renato Aldair Mamani Apaza), semana 2 | `tests/feature/CarritoTest.php` | Tres pruebas nuevas de sesión expirada para `checkout`, `procesar_pago` y `cancelar_pago`. Suite en verde: 25 pruebas / 51 aserciones / 0 fallos. Sirven de red antes de corregir las alertas elegidas. |
+| `43cc365` | Persona 3 (Frank Puma Ucharo), semana 2 | `docs/calidad/analisis-alertas.md` | Clasificación de las 7 filas de la línea base estática y selección de 3 `UnusedLocalVariable` del flujo de compra. El archivo se completó con el detalle de las tres alertas y sus pruebas. |
+| `(registrar con git log -1 --format=%h)` | Persona 3 (Frank Puma Ucharo), semana 2 | `docs/calidad/analisis-alertas.md`, `docs/calidad/Informe-Calidad.md`, `evidencias/phpunit-semana2-antes.txt` | Cerrar el análisis y priorización: 3 fallos reales elegidos, 2 decisiones de diseño ya cubiertas en Semana 1, 1 hallazgo de baja prioridad y 3 pruebas de protección en verde. |
 
 ---
 
@@ -215,7 +218,7 @@ Definición fija de herramientas, alcance, reglas y comandos canónicos para gar
 | Alertas PHPStan (`--level=1`) | **0** (`[OK] No errors`, salida `0`) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
 | Hallazgos PHPMD (`codesize,design,unusedcode`) | **6** (1 `ExcessiveClassComplexity`, 1 `CyclomaticComplexity`, 4 `UnusedLocalVariable`; salida `2`) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
 | Complejidad del método seleccionado (`procesar_pago` / `actualizar`) | `procesar_pago`: 73 líneas, compl. 8 / `actualizar`: 44 líneas, compl. 11 (conteo manual base) | *(lo verifica Persona 5)* | *(lo interpreta Persona 5)* |
-| Pruebas aprobadas y fallidas | OK: 12 pruebas, 26 aserciones, 0 fallos (línea base) / 22 pruebas, 45 aserciones, 0 fallos (entrada Semana 2) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
+| Pruebas aprobadas y fallidas | OK: 12 pruebas, 26 aserciones, 0 fallos (línea base) / **25 pruebas, 51 aserciones, 0 fallos** (entrada Semana 2, con las 3 pruebas de sesión expirada) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
 
 ## 5. Ejecución inicial de la Persona 2
 

@@ -46,7 +46,7 @@ Definición fija de herramientas, alcance, reglas y comandos canónicos para gar
 | Alertas PHPStan (`--level=1`) | **0** (`[OK] No errors`, código de salida `0`) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
 | Hallazgos PHPMD (`codesize,design,unusedcode`) | **6** (1 `ExcessiveClassComplexity`, 1 `CyclomaticComplexity`, 4 `UnusedLocalVariable`; código de salida `2`) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
 | Complejidad del método seleccionado (`procesar_pago` / `actualizar`) | `procesar_pago`: 73 líneas, compl. 8 / `actualizar`: 44 líneas, compl. 11 (conteo manual base) | *(lo verifica Persona 5)* | *(lo interpreta Persona 5)* |
-| Pruebas aprobadas y fallidas | OK: 12 pruebas, 26 aserciones, 0 fallos (línea base) / 22 pruebas, 45 aserciones, 0 fallos (entrada Semana 2) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
+| Pruebas aprobadas y fallidas | OK: 12 pruebas, 26 aserciones, 0 fallos (línea base) / **25 pruebas, 51 aserciones, 0 fallos** (entrada Semana 2, con las 3 pruebas de sesión expirada) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
 
 ## 5. Medición inicial ejecutada (Persona 2)
 
