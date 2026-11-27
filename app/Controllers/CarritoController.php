@@ -305,7 +305,7 @@ class CarritoController extends Controller
 
     public function cancelar_pago()
     {
-        if ($error = $this->checkAuth()) return $this->response->setJSON(['success' => false, 'message' => 'Sesión expirada.']);
+        if ($this->checkAuth() !== null) return $this->response->setJSON(['success' => false, 'message' => 'Sesión expirada.']);
 
         $id_usuario = session()->get('id_usuario');
         $db = \Config\Database::connect();
