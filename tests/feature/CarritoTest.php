@@ -174,4 +174,27 @@ final class CarritoTest extends CIUnitTestCase
         $this->assertSame(0, $this->db->table('tCarritoCompras')
             ->where('id_carrito', $idCarrito)->countAllResults());
     }
+public function testCheckoutSinSesionRedirigeALogin(): void
+    {
+        $response = $this->get('carrito/checkout');
+        $response->assertRedirectTo('/login');
+    }
+
+    public function testProcesarPagoSinSesionRechazaConSesionExpirada(): void
+    {
+        $response = $this->post('carrito/procesar_pago');
+        $json = $this->jsonDe($response);
+
+        $this->assertFalse($json['success']);
+        $this->assertSame('Sesión expirada.', $json['message']);
+    }
+
+    public function testCancelarPagoSinSesionRechazaConSesionExpirada(): void
+    {
+        $response = $this->post('carrito/cancelar_pago');
+        $json = $this->jsonDe($response);
+
+        $this->assertFalse($json['success']);
+        $this->assertSame('Sesión expirada.', $json['message']);
+    }
 }
