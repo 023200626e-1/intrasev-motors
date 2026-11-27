@@ -1,0 +1,4 @@
+ 0/2 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%
+ 1/2 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░]  50%
+ 2/2 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%
+C:\Users\vago\AppData\Local\Temp\opencode\intrasev-motors-git\app\Controllers\CarritoController.php:363  UnusedLocalVariable  Avoid unused local variables such as '$error'.

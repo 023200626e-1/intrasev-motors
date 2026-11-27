@@ -124,6 +124,10 @@ Indicadores manuales repetibles, sin PHPStan ni PHPMD, por indicación del docen
 | `25b8b69` | Persona 5 (Renato Aldair Mamani Apaza), semana 2 | `tests/feature/CarritoTest.php` | Tres pruebas nuevas de sesión expirada para `checkout`, `procesar_pago` y `cancelar_pago`. Suite en verde: 25 pruebas / 51 aserciones / 0 fallos. Sirven de red antes de corregir las alertas elegidas. |
 | `43cc365` | Persona 3 (Frank Puma Ucharo), semana 2 | `docs/calidad/analisis-alertas.md` | Clasificación de las 7 filas de la línea base estática y selección de 3 `UnusedLocalVariable` del flujo de compra. El archivo se completó con el detalle de las tres alertas y sus pruebas. |
 | `f68a7bc` | Persona 3 (Frank Puma Ucharo), semana 2 | `docs/calidad/analisis-alertas.md`, `docs/calidad/Informe-Calidad.md`, `evidencias/phpunit-semana2-antes.txt` | Cerrar el análisis y priorización: 3 fallos reales elegidos, 2 decisiones de diseño ya cubiertas en Semana 1, 1 hallazgo de baja prioridad y 3 pruebas de protección en verde. |
+| `adc4d3a` | Persona 4 (Richard Triveños Llacta), semana 2 | `app/Controllers/CarritoController.php` | Corrección 1: quitar `$error` sin uso en `checkout()` y usar `checkAuth() !== null`. Prueba de redirección en verde. |
+| `25ca8be` | Persona 4 (Richard Triveños Llacta), semana 2 | `app/Controllers/CarritoController.php` | Corrección 2: quitar `$error` sin uso en `procesar_pago()`; JSON y mensaje `Sesión expirada.` sin cambios. |
+| `3e9c610` | Persona 4 (Richard Triveños Llacta), semana 2 | `app/Controllers/CarritoController.php` | Corrección 3: quitar `$error` sin uso en `cancelar_pago()`; código final medido por la Persona 5. |
+| `(registrar con git log -1 --format=%h)` | Persona 5 (Renato Aldair Mamani Apaza), semana 2 | `docs/calidad/F26-estatico.md`, `docs/calidad/Informe-Calidad.md`, `evidencias/analisis-estatico-despues.md`, `evidencias/phpstan-despues.txt`, `evidencias/phpmd-despues.txt`, `evidencias/phpstan-modulo-despues.txt`, `evidencias/phpmd-modulo-despues.txt`, `evidencias/phpunit-semana2-despues.txt` | Cerrar F26 estático: comparación A 6 → 3 hallazgos PHPMD y PHPStan 0, comparación B sin hallazgos nuevos en el servicio, suite 25 / 51 / 0 fallos. |
 
 ---
 
@@ -154,26 +158,29 @@ El formato de F28 no aparece en las páginas revisadas de la guía de trabajo, a
 | F24, plan de refactorización | Apartado F24, `F24-refactorizacion.md` | Completo: columna R1 y columna R2 |
 | F25, matriz de regresión | Apartado F25, `F25-matriz.md`, `phpunit-despues.txt` | Completo: columnas "Antes" y "Después" |
 | F26, medición manual | Apartado F26, `F26-medicion.md`, `medicion-manual.md`, `metricas-final.txt` | Completo: columnas "Inicial" y "Final" con interpretación |
-| F27, bitácora Git | Apartado F27, `git-log-final.txt`, `diff-final.patch` | Completo: hashes de las cinco personas y diff real `ac64f7d..f319f92 -- app tests` |
+| F26, análisis estático (semana 2) | `F26-estatico.md`, `analisis-estatico-antes.md`, `analisis-estatico-despues.md` | Completo: PHPStan 0/0 y PHPMD 6 → 3 en comparación A; comparación B sin hallazgos nuevos en el servicio |
+| Análisis y priorización de alertas | `analisis-alertas.md` | Completo: 7 alertas clasificadas, 3 elegidas con justificación y 3 pruebas de protección |
+| Correcciones de alertas | `CarritoController.php` | Completas: `adc4d3a`, `25ca8be` y `3e9c610`; queda `exito()` documentado como baja prioridad |
+| F27, bitácora Git | Apartado F27, `git-log-final.txt`, `diff-final.patch` | Completo: hashes de las cinco personas en ambas semanas y diff real `ac64f7d..f319f92 -- app tests` |
 | Incidencias | Apartado "Incidencias" | Completo: INC-01 a INC-05 quedan fuera de R1/R2 |
 | Código refactorizado | `CarritoController.php`, `CarritoService.php` | Completo: R1 y R2 en commits pequeños |
-| Pruebas | `CarritoTest.php`, `CarritoServiceTest.php`, `CarritoActualizarTest.php` | Completas: 22 pruebas, 45 aserciones, 0 fallos |
+| Pruebas | `CarritoTest.php`, `CarritoServiceTest.php`, `CarritoActualizarTest.php` | Completas: 25 pruebas, 51 aserciones, 0 fallos |
 
 **Verificación final:**
 
 - `php -l` sin errores en controlador, servicio y pruebas; `git diff --check` sin avisos de whitespace.
-- En la semana 1 no se usaron PHPStan ni PHPMD. En la semana 2, la Persona 1 agregó sus dependencias de desarrollo y la Persona 2 ejecutó la medición inicial con esas herramientas; no se cambiaron dependencias adicionales, versión de PHP ni esquema de base de datos.
+- En la semana 1 no se usaron PHPStan ni PHPMD. En la semana 2, la Persona 1 agregó las dependencias, la Persona 2 midió el "Antes", la Persona 3 priorizó alertas, la Persona 4 aplicó tres correcciones pequeñas y la Persona 5 cerró la medición "Después". No se agregaron dependencias adicionales, no se cambió la versión de PHP ni el esquema de base de datos.
 - No se modificó el comportamiento observable: mismos mensajes, redirecciones, estados de pedido, stock descontado y diferencia entre `sumar` y `fijar`.
 - Las dos deprecaciones de PHPUnit provienen de `DatabaseTestTrait`, no del código agregado por el equipo.
 - Quedan fuera de alcance, con recomendación propia en incidencias: transacción y stock concurrente (INC-01 a INC-03), ruta temporal `carrito/test` (INC-04) y producto inexistente en `actualizar()` (INC-05).
 
-**Sustentación:** cada integrante debe poder explicar F22 (Jean Pol), F23 (Jhon Richard), F25 (Frank), R1 (Richard) y R2 más F26/F28 (Renato), además de las incidencias y por qué no se corrigieron dentro de R1/R2.
+**Sustentación:** cada integrante debe poder explicar F22 y las dependencias estáticas (Jean Pol), F23 y la medición inicial (Jhon Richard), F25 y la priorización de alertas (Frank), R1 y las tres correcciones de semana 2 (Richard), y R2 con el cierre de F26/F28 (Renato), además de las incidencias y por qué no se corrigieron dentro de R1/R2.
 
 ---
 
 # Semana 2 — F26. Protocolo de análisis estático (PHPStan y PHPMD)
 
-Definición fija de herramientas, alcance, reglas y comandos canónicos para garantizar que la medición "Antes" (Persona 2) y la medición "Después" (Persona 5) se ejecuten bajo exactamente las mismas condiciones.
+Definición fija de herramientas, alcance, reglas y comandos canónicos para garantizar que la medición "Antes" (Persona 2) y la medición "Después" (Persona 5) se ejecuten bajo exactamente las mismas condiciones. La Persona 3 clasificó y priorizó las alertas, y la Persona 4 aplicó tres correcciones. Ambas columnas están completas.
 
 ## 1. Entorno y versiones fijadas
 
@@ -213,12 +220,12 @@ Definición fija de herramientas, alcance, reglas y comandos canónicos para gar
 
 ## 4. Tabla comparativa F26 — Semana 2 (Comparación A: `CarritoController.php`)
 
-| Indicador (mismo alcance) | Inicial (`ac64f7d`) | Final (tras correcciones P4) | Interpretación |
+| Indicador (mismo alcance) | Inicial (`ac64f7d`) | Final (`3e9c610`, tras correcciones P4) | Interpretación |
 | :--- | :--- | :--- | :--- |
-| Alertas PHPStan (`--level=1`) | **0** (`[OK] No errors`, salida `0`) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
-| Hallazgos PHPMD (`codesize,design,unusedcode`) | **6** (1 `ExcessiveClassComplexity`, 1 `CyclomaticComplexity`, 4 `UnusedLocalVariable`; salida `2`) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
-| Complejidad del método seleccionado (`procesar_pago` / `actualizar`) | `procesar_pago`: 73 líneas, compl. 8 / `actualizar`: 44 líneas, compl. 11 (conteo manual base) | *(lo verifica Persona 5)* | *(lo interpreta Persona 5)* |
-| Pruebas aprobadas y fallidas | OK: 12 pruebas, 26 aserciones, 0 fallos (línea base) / **25 pruebas, 51 aserciones, 0 fallos** (entrada Semana 2, con las 3 pruebas de sesión expirada) | *(lo mide Persona 5)* | *(lo interpreta Persona 5)* |
+| Alertas PHPStan (`--level=1`) | **0** (`[OK] No errors`, salida `0`) | **0** (`[OK] No errors`, salida `0`) | Sin cambio. No se introdujeron variables o símbolos indefinidos. |
+| Hallazgos PHPMD (`codesize,design,unusedcode`) | **6** (1 `ExcessiveClassComplexity`, 1 `CyclomaticComplexity`, 4 `UnusedLocalVariable`; salida `2`) | **3** (1 `UnusedLocalVariable` en `exito():363`; salida `2`) | Bajó 3. Las dos alertas de complejidad las resolvieron R1/R2; tres `$error` se eliminaron en `adc4d3a`, `25ca8be` y `3e9c610`. |
+| Complejidad del método seleccionado (`procesar_pago` / `actualizar`) | `procesar_pago`: 73 líneas, compl. 8 / `actualizar`: 44 líneas, compl. 11 | `procesar_pago`: 67 líneas, compl. 7 / `actualizar`: 36 líneas, compl. 8 | PHPMD ya no reporta `actualizar()` sobre el umbral. Las correcciones de semana 2 no cambiaron la complejidad, solo quitaron asignaciones muertas. |
+| Pruebas aprobadas y fallidas | OK: 12 pruebas, 26 aserciones (línea base) / 25 pruebas, 51 aserciones (entrada Semana 2) | **OK: 25 pruebas, 51 aserciones, 0 fallos** | Las 3 pruebas de sesión expirada pasaron antes y después; ninguna expectativa cambió. |
 
 ## 5. Ejecución inicial de la Persona 2
 
@@ -228,5 +235,16 @@ La medición "Antes" se ejecutó el 2026-11-25 sobre un worktree aislado de `ac6
 - PHPMD 3.0.0 con `codesize,design,unusedcode`: 6 hallazgos, código de salida `2`.
 - Los 6 hallazgos son: complejidad global de la clase 53 (umbral 50) en la línea 11, complejidad ciclomática 11 de `actualizar()` en la línea 98, y `$error` sin usar en `checkout()` (171), `procesar_pago()` (235), `cancelar_pago()` (309) y `exito()` (372).
 - PHPMD confirma de forma automática el indicador manual que originó R2 (`actualizar` con complejidad 11). Los cuatro `$error` sin uso no se corrigen en este turno: la Persona 2 solo fija la línea base; cualquier corrección debe ir en su propio commit con su prueba.
-- Entorno real: PHP 8.2.12 y Composer 2.9.8, no los valores fijados de 8.3.33 y 2.10.3. Las versiones de PHPStan y PHPMD sí coinciden con el protocolo. Si la Persona 5 usa otro PHP/Composer para el "Después", debe repetir el "Antes" en ese entorno antes de comparar.
+- Entorno real: PHP 8.2.12 y Composer 2.9.8, no los valores fijados de 8.3.33 y 2.10.3. Las versiones de PHPStan y PHPMD sí coinciden con el protocolo. La Persona 5 ejecutó el "Después" en el mismo entorno, así que la comparación es consistente.
 - Evidencias: `docs/calidad/evidencias/phpstan-antes.txt`, `docs/calidad/evidencias/phpmd-antes.txt` y `docs/calidad/evidencias/analisis-estatico-antes.md`. Detalle completo también en `docs/calidad/F26-estatico.md`.
+
+## 6. Ejecución final y cierre de la Persona 5
+
+La medición "Después" se ejecutó el 2026-11-27 sobre el commit `3e9c610`, después de las tres correcciones de la Persona 4 (`adc4d3a`, `25ca8be` y `3e9c610`). El controlador quedó en 366 líneas (SHA-256 `b728437a3e251e0787d9f158c3ef6e49d8dadfeb9dfb6d141e65b2a48062ed62`) y el servicio en 64 líneas (SHA-256 `0d4dc6f0946e1d5742ff1aab50873f20b5cf50ad21867f0adaa7902bc9a08624`).
+
+- Comparación A: PHPStan **0** (salida `0`) y PHPMD **3** (salida `2`). Queda solo `$error` sin usar en `exito():363`, dejado fuera de las tres correcciones elegidas por ser una vista informativa de baja prioridad.
+- Comparación B: PHPStan **0** y PHPMD **3**, todos en el controlador. `CarritoService` no agrega hallazgos.
+- El comando canónico B de PHPMD con rutas separadas por coma no funciona en PHPMD 3.0.0; se ejecutó con rutas separadas como argumentos, con el mismo alcance. Está documentado en `analisis-estatico-despues.md`.
+- Pruebas: 25 / 51 / 0 fallos antes y después de las correcciones. Las 2 deprecaciones provienen de `DatabaseTestTrait`.
+- Evidencias: `docs/calidad/evidencias/analisis-estatico-despues.md`, `phpstan-despues.txt`, `phpmd-despues.txt`, `phpstan-modulo-despues.txt`, `phpmd-modulo-despues.txt`, `phpunit-semana2-antes.txt` y `phpunit-semana2-despues.txt`.
+- Conclusión: la deuda estática medible bajó de 6 a 3 hallazgos en la comparación A, sin cambios de comportamiento. El hallazgo restante se recomienda para un commit separado.
