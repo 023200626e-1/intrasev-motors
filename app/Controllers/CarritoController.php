@@ -180,7 +180,7 @@ class CarritoController extends Controller
 
     public function checkout()
     {
-        if ($error = $this->checkAuth()) return redirect()->to('login');
+        if ($this->checkAuth() !== null) return redirect()->to('login');
 
         $id_usuario = session()->get('id_usuario');
         $carritoService = new CarritoService();
