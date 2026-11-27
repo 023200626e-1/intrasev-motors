@@ -64,4 +64,4 @@ El código de salida `2` de PHPMD indica hallazgos, no fallo de ejecución, seg�
 - El hallazgo de complejidad global de la clase (53 > 50) es consistente con un controlador de 375 líneas y con los cinco hallazgos DT-01 a DT-05.
 - Los cuatro `$error` sin uso son un hallazgo real de `unusedcode`; no se corrigen en este turno porque la persona 2 solo mide la línea base y cualquier cambio debe ir en su propio commit con su prueba.
 
-Los valores "Final" y la interpretación comparativa quedan pendientes de la Persona 5, según `docs/calidad/F26-estatico.md`.
+Los valores "Final" y la interpretación comparativa los completó la Persona 5 el 2026-11-27 en `analisis-estatico-despues.md` y en `docs/calidad/F26-estatico.md`: PHPStan 0/0 y PHPMD 6 → 1 en la comparación A.
