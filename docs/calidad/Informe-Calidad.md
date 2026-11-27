@@ -128,6 +128,7 @@ Indicadores manuales repetibles, sin PHPStan ni PHPMD, por indicación del docen
 | `25ca8be` | Persona 4 (Richard Triveños Llacta), semana 2 | `app/Controllers/CarritoController.php` | Corrección 2: quitar `$error` sin uso en `procesar_pago()`; JSON y mensaje `Sesión expirada.` sin cambios. |
 | `3e9c610` | Persona 4 (Richard Triveños Llacta), semana 2 | `app/Controllers/CarritoController.php` | Corrección 3: quitar `$error` sin uso en `cancelar_pago()`; código final medido por la Persona 5. |
 | `cc4decb` | Persona 5 (Renato Aldair Mamani Apaza), semana 2 | `docs/calidad/F26-estatico.md`, `docs/calidad/Informe-Calidad.md`, `evidencias/analisis-estatico-despues.md`, `evidencias/phpstan-despues.txt`, `evidencias/phpmd-despues.txt`, `evidencias/phpstan-modulo-despues.txt`, `evidencias/phpmd-modulo-despues.txt`, `evidencias/phpunit-semana2-despues.txt` | Cerrar F26 estático: comparación A 6 → 1 hallazgo PHPMD y PHPStan 0, comparación B sin hallazgos nuevos en el servicio, suite 25 / 51 / 0 fallos. |
+| `f991368` | Persona 5 (Renato Aldair Mamani Apaza), semana 2 | `docs/calidad/F26-estatico.md`, `docs/calidad/Informe-Calidad.md`, `evidencias/analisis-estatico-despues.md` | Corregir el conteo documentado: la salida real de PHPMD tiene 1 hallazgo (`exito():363`), no 3. Se ajustan tablas, sección 6, F28 y esta bitácora; 6 → 1 hallazgo (reducción de 5). |
 
 ---
 
