@@ -16,7 +16,13 @@ class CrearPedidos extends Migration
             'monto_total' => ['type' => 'DECIMAL', 'constraint' => '10,2', 'default' => '0.00'],
         ]);
         $this->forge->addPrimaryKey('id_pedido');
-        $this->forge->addForeignKey('id_usuario', 'tUsuarios', 'id_usuario', '', '', 'fk_pedidos_usuario');
+
+        if ($this->db->DBDriver === 'SQLite3') {
+            $this->forge->addForeignKey('id_usuario', 'tUsuarios', 'id_usuario');
+        } else {
+            $this->forge->addForeignKey('id_usuario', 'tUsuarios', 'id_usuario', '', '', 'fk_pedidos_usuario');
+        }
+
         $this->forge->createTable('tPedidos', true);
     }
 

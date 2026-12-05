@@ -16,8 +16,15 @@ class CrearDetallePedidos extends Migration
             'precio_unitario_historico' => ['type' => 'DECIMAL', 'constraint' => '10,2', 'default' => '0.00'],
         ]);
         $this->forge->addPrimaryKey('id_detalle');
-        $this->forge->addForeignKey('id_pedido', 'tPedidos', 'id_pedido', '', '', 'fk_detalle_pedido');
-        $this->forge->addForeignKey('id_producto', 'tProductos', 'id_producto', '', '', 'fk_detalle_producto');
+
+        if ($this->db->DBDriver === 'SQLite3') {
+            $this->forge->addForeignKey('id_pedido', 'tPedidos', 'id_pedido');
+            $this->forge->addForeignKey('id_producto', 'tProductos', 'id_producto');
+        } else {
+            $this->forge->addForeignKey('id_pedido', 'tPedidos', 'id_pedido', '', '', 'fk_detalle_pedido');
+            $this->forge->addForeignKey('id_producto', 'tProductos', 'id_producto', '', '', 'fk_detalle_producto');
+        }
+
         $this->forge->createTable('tDetallePedidos', true);
     }
 

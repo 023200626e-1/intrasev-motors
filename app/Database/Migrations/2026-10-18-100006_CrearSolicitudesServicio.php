@@ -24,9 +24,17 @@ class CrearSolicitudesServicio extends Migration
         $this->forge->addUniqueKey('codigo', 'uq_codigo');
         // Índice de apoyo para la consulta de disponibilidad (RF-02): bloque + fecha.
         $this->forge->addKey(['id_bloque', 'fecha'], false, false, 'idx_bloque_fecha');
-        $this->forge->addForeignKey('id_cliente', 'tClientes', 'id_cliente', '', '', 'fk_solicitudes_cliente');
-        $this->forge->addForeignKey('id_vehiculo', 'tVehiculos', 'id_vehiculo', '', '', 'fk_solicitudes_vehiculo');
-        $this->forge->addForeignKey('id_bloque', 'tBloquesHorarios', 'id_bloque', '', '', 'fk_solicitudes_bloque');
+
+        if ($this->db->DBDriver === 'SQLite3') {
+            $this->forge->addForeignKey('id_cliente', 'tClientes', 'id_cliente');
+            $this->forge->addForeignKey('id_vehiculo', 'tVehiculos', 'id_vehiculo');
+            $this->forge->addForeignKey('id_bloque', 'tBloquesHorarios', 'id_bloque');
+        } else {
+            $this->forge->addForeignKey('id_cliente', 'tClientes', 'id_cliente', '', '', 'fk_solicitudes_cliente');
+            $this->forge->addForeignKey('id_vehiculo', 'tVehiculos', 'id_vehiculo', '', '', 'fk_solicitudes_vehiculo');
+            $this->forge->addForeignKey('id_bloque', 'tBloquesHorarios', 'id_bloque', '', '', 'fk_solicitudes_bloque');
+        }
+
         $this->forge->createTable('tSolicitudesServicio', true);
     }
 

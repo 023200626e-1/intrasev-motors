@@ -15,7 +15,13 @@ class CrearClientes extends Migration
             'deudas' => ['type' => 'DECIMAL', 'constraint' => '10,2', 'default' => '0.00'],
         ]);
         $this->forge->addPrimaryKey('id_cliente');
-        $this->forge->addForeignKey('id_usuario', 'tUsuarios', 'id_usuario', '', '', 'fk_clientes_usuario');
+
+        if ($this->db->DBDriver === 'SQLite3') {
+            $this->forge->addForeignKey('id_usuario', 'tUsuarios', 'id_usuario');
+        } else {
+            $this->forge->addForeignKey('id_usuario', 'tUsuarios', 'id_usuario', '', '', 'fk_clientes_usuario');
+        }
+
         $this->forge->createTable('tClientes', true);
     }
 
