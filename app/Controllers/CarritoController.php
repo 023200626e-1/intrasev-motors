@@ -7,9 +7,18 @@ use App\Models\CarritoComprasModel;
 use App\Models\ProductoModel;
 use App\Models\PedidoModel;
 use App\Models\DetallePedidoModel;
+use App\Services\CarritoService;
 
 class CarritoController extends Controller
 {
+    private const ROL_ADMINISTRADOR = 1;
+    private const ACCION_SUMAR      = 'sumar';
+    private const ACCION_RESTAR     = 'restar';
+    private const ACCION_FIJAR      = 'fijar';
+    private const ESTADO_PENDIENTE  = 'Pendiente';
+    private const ESTADO_PAGADO     = 'Pagado';
+    private const ESTADO_CANCELADO  = 'Cancelado';
+
     // Método de prueba temporal — Acceder desde el navegador: /index.php/carrito/test
     public function test()
     {
@@ -21,31 +30,42 @@ class CarritoController extends Controller
         if (!session()->has('id_usuario')) {
             return $this->response->setJSON(['success' => false, 'message' => 'Debes iniciar sesión para comprar.']);
         }
-        if (session()->get('id_rol') == 1) {
+        if (session()->get('id_rol') == self::ROL_ADMINISTRADOR) {
             return $this->response->setJSON(['success' => false, 'message' => 'Los administradores no pueden realizar compras.']);
         }
         return null; // OK
+    }
+
+    /**
+     * Elimina el item al llegar a cero y lo actualiza en cualquier otro caso.
+     */
+    private function guardarCantidad($carritoModel, $idCarrito, $nuevaCantidad)
+    {
+        if ($nuevaCantidad <= 0) {
+            $carritoModel->delete($idCarrito);
+            return;
+        }
+
+        $carritoModel->update($idCarrito, ['cantidad' => $nuevaCantidad]);
+    }
+
+    /**
+     * Comprueba que el item existe y pertenece al usuario en sesión.
+     */
+    private function esItemDelUsuario($item)
+    {
+        return $item && $item['id_usuario'] == session()->get('id_usuario');
     }
 
     public function obtener()
     {
         if ($error = $this->checkAuth()) return $error;
 
-        $db = \Config\Database::connect();
         $id_usuario = session()->get('id_usuario');
+        $carritoService = new CarritoService();
 
-        $query = $db->table('tCarritoCompras')
-                    ->select('tCarritoCompras.id_carrito, tCarritoCompras.cantidad, tProductos.id_producto, tProductos.nombre, tProductos.precio, tProductos.imagen, tProductos.stock')
-                    ->join('tProductos', 'tProductos.id_producto = tCarritoCompras.id_producto')
-                    ->where('tCarritoCompras.id_usuario', $id_usuario)
-                    ->get();
-
-        $items = $query->getResultArray();
-        $total = 0;
-
-        foreach ($items as $item) {
-            $total += $item['precio'] * $item['cantidad'];
-        }
+        $items = $carritoService->obtenerItems($id_usuario);
+        $total = $carritoService->calcularTotal($items);
 
         return $this->response->setJSON([
             'success' => true,
@@ -100,41 +120,33 @@ class CarritoController extends Controller
         if ($error = $this->checkAuth()) return $error;
 
         $id_carrito = $this->request->getPost('id_carrito');
-        $accion = $this->request->getPost('accion'); // 'sumar' o 'restar'
+        $accion = $this->request->getPost('accion'); // 'sumar', 'restar' o 'fijar'
 
         $carritoModel = new CarritoComprasModel();
         $productoModel = new ProductoModel();
 
         $item = $carritoModel->find($id_carrito);
-        if (!$item || $item['id_usuario'] != session()->get('id_usuario')) {
+        if (!$this->esItemDelUsuario($item)) {
             return $this->response->setJSON(['success' => false, 'message' => 'Item no válido.']);
         }
 
         $producto = $productoModel->find($item['id_producto']);
         
-        if ($accion === 'sumar') {
+        if ($accion === self::ACCION_SUMAR) {
             $nuevaCantidad = $item['cantidad'] + 1;
             if ($nuevaCantidad > $producto['stock']) {
                 return $this->response->setJSON(['success' => false, 'message' => 'Solo tenemos ' . $producto['stock'] . ' unidades disponibles de este producto.']);
             }
             $carritoModel->update($id_carrito, ['cantidad' => $nuevaCantidad]);
-        } else if ($accion === 'restar') {
+        } else if ($accion === self::ACCION_RESTAR) {
             $nuevaCantidad = $item['cantidad'] - 1;
-            if ($nuevaCantidad <= 0) {
-                $carritoModel->delete($id_carrito);
-            } else {
-                $carritoModel->update($id_carrito, ['cantidad' => $nuevaCantidad]);
-            }
-        } else if ($accion === 'fijar') {
+            $this->guardarCantidad($carritoModel, $id_carrito, $nuevaCantidad);
+        } else if ($accion === self::ACCION_FIJAR) {
             $nuevaCantidad = (int)$this->request->getPost('cantidad');
             if ($nuevaCantidad > $producto['stock']) {
                 $nuevaCantidad = $producto['stock'];
             }
-            if ($nuevaCantidad <= 0) {
-                $carritoModel->delete($id_carrito);
-            } else {
-                $carritoModel->update($id_carrito, ['cantidad' => $nuevaCantidad]);
-            }
+            $this->guardarCantidad($carritoModel, $id_carrito, $nuevaCantidad);
         }
 
         return $this->response->setJSON(['success' => true]);
@@ -149,7 +161,7 @@ class CarritoController extends Controller
         
         // Medida de seguridad
         $item = $carritoModel->find($id_carrito);
-        if ($item && $item['id_usuario'] == session()->get('id_usuario')) {
+        if ($this->esItemDelUsuario($item)) {
             $carritoModel->delete($id_carrito);
         }
 
@@ -168,31 +180,24 @@ class CarritoController extends Controller
 
     public function checkout()
     {
-        if ($error = $this->checkAuth()) return redirect()->to('login');
+        if ($this->checkAuth() !== null) return redirect()->to('login');
 
-        $db = \Config\Database::connect();
         $id_usuario = session()->get('id_usuario');
+        $carritoService = new CarritoService();
 
-        $query = $db->table('tCarritoCompras')
-                    ->select('tCarritoCompras.cantidad, tProductos.id_producto, tProductos.precio, tProductos.stock, tProductos.nombre, tProductos.imagen')
-                    ->join('tProductos', 'tProductos.id_producto = tCarritoCompras.id_producto')
-                    ->where('tCarritoCompras.id_usuario', $id_usuario)
-                    ->get();
-
-        $items = $query->getResultArray();
+        $items = $carritoService->obtenerItems($id_usuario);
 
         if (empty($items)) {
             return redirect()->to('public/')->with('error', 'Tu carrito está vacío.');
         }
 
-        $total = 0;
-        foreach ($items as $item) {
-            if ($item['cantidad'] > $item['stock']) {
-                // Flash message for user
-                return redirect()->to('public/')->with('error', 'El producto "' . $item['nombre'] . '" excedió el stock disponible. Ajusta la cantidad.');
-            }
-            $total += $item['precio'] * $item['cantidad'];
+        $itemSinStock = $carritoService->primerItemSinStock($items);
+        if ($itemSinStock !== null) {
+            // Flash message for user
+            return redirect()->to('public/')->with('error', 'El producto "' . $itemSinStock['nombre'] . '" excedió el stock disponible. Ajusta la cantidad.');
         }
+
+        $total = $carritoService->calcularTotal($items);
 
         // Crear o actualizar pedido "Pendiente"
         $pedidoModel = new PedidoModel();
@@ -202,7 +207,7 @@ class CarritoController extends Controller
         
         if ($id_pedido_pendiente) {
             // Actualizar total
-            $pedidoModel->update($id_pedido_pendiente, ['monto_total' => $total, 'estado_pedido' => 'Pendiente']);
+            $pedidoModel->update($id_pedido_pendiente, ['monto_total' => $total, 'estado_pedido' => self::ESTADO_PENDIENTE]);
             // Borrar detalles viejos y recrear
             $detalleModel->where('id_pedido', $id_pedido_pendiente)->delete();
         } else {
@@ -211,7 +216,7 @@ class CarritoController extends Controller
                 'id_usuario' => $id_usuario,
                 'fecha_pedido' => date('Y-m-d H:i:s'),
                 'monto_total' => $total,
-                'estado_pedido' => 'Pendiente'
+                'estado_pedido' => self::ESTADO_PENDIENTE
             ]);
             $id_pedido_pendiente = $pedidoModel->getInsertID();
             session()->set('id_pedido_pendiente', $id_pedido_pendiente);
@@ -232,33 +237,27 @@ class CarritoController extends Controller
 
     public function procesar_pago()
     {
-        if ($error = $this->checkAuth()) return $this->response->setJSON(['success' => false, 'message' => 'Sesión expirada.']);
+        if ($this->checkAuth() !== null) return $this->response->setJSON(['success' => false, 'message' => 'Sesión expirada.']);
 
         $id_usuario = session()->get('id_usuario');
         $db = \Config\Database::connect();
-        
-        $query = $db->table('tCarritoCompras')
-                    ->select('tCarritoCompras.cantidad, tProductos.id_producto, tProductos.precio, tProductos.stock, tProductos.nombre')
-                    ->join('tProductos', 'tProductos.id_producto = tCarritoCompras.id_producto')
-                    ->where('tCarritoCompras.id_usuario', $id_usuario)
-                    ->get();
+        $carritoService = new CarritoService();
 
-        $items = $query->getResultArray();
+        $items = $carritoService->obtenerItems($id_usuario);
 
         if (empty($items)) {
             return $this->response->setJSON(['success' => false, 'message' => 'Tu carrito está vacío.']);
         }
 
-        $total = 0;
-        foreach ($items as $item) {
-            if ($item['cantidad'] > $item['stock']) {
-                return $this->response->setJSON([
-                    'success' => false, 
-                    'message' => 'El producto "' . $item['nombre'] . '" ya no tiene stock (' . $item['stock'] . ' disp).'
-                ]);
-            }
-            $total += $item['precio'] * $item['cantidad'];
+        $itemSinStock = $carritoService->primerItemSinStock($items);
+        if ($itemSinStock !== null) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'El producto "' . $itemSinStock['nombre'] . '" ya no tiene stock (' . $itemSinStock['stock'] . ' disp).'
+            ]);
         }
+
+        $total = $carritoService->calcularTotal($items);
 
         // Procesar compra y pago
         $db->transStart();
@@ -269,7 +268,7 @@ class CarritoController extends Controller
         if ($id_pedido_pendiente) {
             $pedidoModel->update($id_pedido_pendiente, [
                 'monto_total' => $total,
-                'estado_pedido' => 'Pagado'
+                'estado_pedido' => self::ESTADO_PAGADO
             ]);
             $id_pedido = $id_pedido_pendiente;
             session()->remove('id_pedido_pendiente');
@@ -278,7 +277,7 @@ class CarritoController extends Controller
                 'id_usuario' => $id_usuario,
                 'fecha_pedido' => date('Y-m-d H:i:s'),
                 'monto_total' => $total,
-                'estado_pedido' => 'Pagado'
+                'estado_pedido' => self::ESTADO_PAGADO
             ]);
             $id_pedido = $pedidoModel->getInsertID();
         }
@@ -306,27 +305,19 @@ class CarritoController extends Controller
 
     public function cancelar_pago()
     {
-        if ($error = $this->checkAuth()) return $this->response->setJSON(['success' => false, 'message' => 'Sesión expirada.']);
+        if ($this->checkAuth() !== null) return $this->response->setJSON(['success' => false, 'message' => 'Sesión expirada.']);
 
         $id_usuario = session()->get('id_usuario');
         $db = \Config\Database::connect();
-        
-        $query = $db->table('tCarritoCompras')
-                    ->select('tCarritoCompras.cantidad, tProductos.id_producto, tProductos.precio, tProductos.stock, tProductos.nombre')
-                    ->join('tProductos', 'tProductos.id_producto = tCarritoCompras.id_producto')
-                    ->where('tCarritoCompras.id_usuario', $id_usuario)
-                    ->get();
+        $carritoService = new CarritoService();
 
-        $items = $query->getResultArray();
+        $items = $carritoService->obtenerItems($id_usuario);
 
         if (empty($items)) {
             return $this->response->setJSON(['success' => true]);
         }
 
-        $total = 0;
-        foreach ($items as $item) {
-            $total += $item['precio'] * $item['cantidad'];
-        }
+        $total = $carritoService->calcularTotal($items);
 
         $db->transStart();
 
@@ -335,7 +326,7 @@ class CarritoController extends Controller
 
         if ($id_pedido_pendiente) {
             $pedidoModel->update($id_pedido_pendiente, [
-                'estado_pedido' => 'Cancelado'
+                'estado_pedido' => self::ESTADO_CANCELADO
             ]);
             session()->remove('id_pedido_pendiente');
         } else {
@@ -343,7 +334,7 @@ class CarritoController extends Controller
                 'id_usuario' => $id_usuario,
                 'fecha_pedido' => date('Y-m-d H:i:s'),
                 'monto_total' => $total,
-                'estado_pedido' => 'Cancelado'
+                'estado_pedido' => self::ESTADO_CANCELADO
             ]);
             $id_pedido = $pedidoModel->getInsertID();
             
