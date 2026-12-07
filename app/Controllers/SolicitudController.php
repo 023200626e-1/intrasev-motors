@@ -196,7 +196,7 @@ class SolicitudController extends BaseController
 
         try {
             $bloque = $db->query(
-                'SELECT id_bloque, nombre, hora_inicio, hora_fin, capacidad FROM tBloquesHorarios WHERE id_bloque = ? FOR UPDATE',
+                'SELECT id_bloque, nombre, hora_inicio, hora_fin, capacidad FROM ' . $db->prefixTable('tBloquesHorarios') . ' WHERE id_bloque = ? FOR UPDATE',
                 [$id_bloque]
             )->getRowArray();
 
