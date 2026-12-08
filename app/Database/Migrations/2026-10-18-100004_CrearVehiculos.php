@@ -18,7 +18,13 @@ class CrearVehiculos extends Migration
         ]);
         $this->forge->addPrimaryKey('id_vehiculo');
         $this->forge->addUniqueKey('placa', 'uq_placa');
-        $this->forge->addForeignKey('id_cliente', 'tClientes', 'id_cliente', '', '', 'fk_vehiculos_cliente');
+
+        if ($this->db->DBDriver === 'SQLite3') {
+            $this->forge->addForeignKey('id_cliente', 'tClientes', 'id_cliente');
+        } else {
+            $this->forge->addForeignKey('id_cliente', 'tClientes', 'id_cliente', '', '', 'fk_vehiculos_cliente');
+        }
+
         $this->forge->createTable('tVehiculos', true);
     }
 

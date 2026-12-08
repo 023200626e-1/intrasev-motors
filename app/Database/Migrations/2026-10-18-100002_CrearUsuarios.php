@@ -21,7 +21,13 @@ class CrearUsuarios extends Migration
         $this->forge->addPrimaryKey('id_usuario');
         $this->forge->addUniqueKey('usuario', 'uq_usuario');
         $this->forge->addUniqueKey('correo_electronico', 'uq_correo');
-        $this->forge->addForeignKey('id_rol', 'tRoles', 'id_rol', '', '', 'fk_usuarios_rol');
+
+        if ($this->db->DBDriver === 'SQLite3') {
+            $this->forge->addForeignKey('id_rol', 'tRoles', 'id_rol');
+        } else {
+            $this->forge->addForeignKey('id_rol', 'tRoles', 'id_rol', '', '', 'fk_usuarios_rol');
+        }
+
         $this->forge->createTable('tUsuarios', true);
     }
 

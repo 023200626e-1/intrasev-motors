@@ -1,0 +1,9 @@
+parameters:
+    level: 1
+    scanDirectories:
+        - app/Models
+        - app/Services
+        - app/Config
+        - system
+    scanFiles:
+        - system/Common.php
